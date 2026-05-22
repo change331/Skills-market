@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI业务中台 - Skills集市 | PRD v2.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.7;
+            color: var(--text-dark);
+            background: var(--bg-light);
+            margin: 0;
+            padding: 0;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .header h1 { font-size: 2.5rem; font-weight: 700; margin: 0 0 0.5rem 0; }
+        .header .subtitle { font-size: 1.1rem; opacity: 0.9; }
+        .header .meta {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .header .meta span { display: flex; align-items: center; gap: 0.5rem; }
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin: 0 0 1.5rem 0;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .card h2 .icon {
+            width: 36px;
+            height: 36px;
+            background: #eff6ff;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .card h3 { font-size: 1.1rem; font-weight: 600; margin: 1.5rem 0 1rem 0; color: var(--text-dark); }
+        .card h4 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.75rem 0; color: var(--secondary); }
+        .card p { margin: 0.75rem 0; color: var(--text-dark); }
+        .card ul, .card ol { margin: 0.75rem 0; padding-left: 1.5rem; }
+        .card li { margin: 0.5rem 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #f1f5f9;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+        }
+        td {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            vertical-align: top;
+        }
+        tr:hover td { background: #f8fafc; }
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-primary { background: #dbeafe; color: var(--primary); }
+        .badge-success { background: #d1fae5; color: var(--success); }
+        .badge-warning { background: #fef3c7; color: var(--accent); }
+        .badge-danger { background: #fee2e2; color: var(--danger); }
+        .tag {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin: 0.15rem;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1rem 0;
+        }
+        .user-journey { margin: 1.5rem 0; }
+        .user-journey-table { font-size: 0.85rem; }
+        .user-journey-table th { background: var(--primary); color: white; }
+        .user-journey-table tr:nth-child(even) td { background: #f8fafc; }
+        .mermaid { background: white; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        .feature-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+        .feature-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+        .feature-card h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 0.75rem 0;
+            color: var(--primary);
+        }
+        .feature-card p { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+        .process-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+        .process-step .step-num {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .process-step .step-content { flex: 1; }
+        .process-step .step-content h5 { font-weight: 600; margin: 0 0 0.5rem 0; }
+        .process-step .step-content p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+        .toc-nav {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .toc-nav ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .toc-nav li { margin: 0; }
+        .toc-nav a {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #f1f5f9;
+            color: var(--text-dark);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .toc-nav a:hover {
+            background: var(--primary);
+            color: white;
+        }
+        .prototype-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            margin: 1rem 0;
+        }
+        .prototype-link:hover { background: var(--primary-dark); }
+        .prototype-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .prototype-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border-radius: 12px;
+            border: 1px solid var(--primary);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .prototype-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+        .prototype-card .card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .prototype-card .card-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+        .prototype-card .card-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+        .prototype-card.web .card-icon { color: #2563eb; }
+        .prototype-card.app .card-icon { color: #10b981; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 文档头部 -->
+        <div class="header">
+            <h1>AI业务中台 - Skills集市</h1>
+            <div class="subtitle">产品需求文档 v2.0</div>
+            <div class="meta">
+                <span>📅 更新日期：2026-05-18</span>
+                <span>👤 版本：v2.0 Final</span>
+                <span>📊 状态：已定稿</span>
+                <span>📝 产品经理：莫洁宜</span>
+            </div>
+            <a href="https://e92rm9anuhny.space.minimaxi.com/prototype_app_v1.0.html" target="_blank" class="prototype-link" style="position: absolute; right: 2rem; top: 2rem;">
+                📱 查看APP端原型
+            </a>
+            <a href="https://dxky431jmxhn.space.minimaxi.com/prototype_unified_v1.0.html" target="_blank" class="prototype-link" style="position: absolute; right: 2rem; bottom: 2rem;">
+                💻 查看Web端原型
+            </a>
+        </div>
+
+        <!-- 目录导航 -->
+        <div class="toc-nav">
+            <ul>
+                <li><a href="#overview">1. 产品概述</a></li>
+                <li><a href="#users">2. 用户角色</a></li>
+                <li><a href="#features">3. 功能模块</a></li>
+                <li><a href="#pages">4. 页面说明</a></li>
+                <li><a href="#flow">5. 业务流程</a></li>
+                <li><a href="#data">6. 数据结构</a></li>
+                <li><a href="#design">7. 设计规范</a></li>
+                <li><a href="#tracking">8. 数据追踪与埋点</a></li>
+                <li><a href="#roadmap">9. 可能遇到的问题与迭代计划</a></li>
+                <li><a href="#history">10. 版本历史</a></li>
+            </ul>
+        </div>
+
+        <!-- 1. 产品概述 -->
+        <div class="card" id="overview">
+            <h2><span class="icon">📋</span> 产品概述</h2>
+
+            <h3>产品背景</h3>
+            <p>为保险销售团队打造的AI业务中台，通过Skill（技能）集市模式，让销售人员可以快速获取并使用各类AI辅助工具，提升销售效率和服务质量。</p>
+
+            <h3>产品定位</h3>
+            <div class="highlight-box">
+                <p><strong>定位：</strong>一站式AI技能共享平台，连接技能创作者与使用者</p>
+                <p><strong>核心价值：</strong>降低AI使用门槛，快速赋能一线销售</p>
+                <p><strong>差异化：</strong>专注保险业务场景，预置行业模板，开箱即用</p>
+            </div>
+
+            <h3>核心功能矩阵</h3>
+            <table>
+                <tr>
+                    <th>模块</th>
+                    <th>功能</th>
+                    <th>描述</th>
+                </tr>
+                <tr>
+                    <td>Skills集市</td>
+                    <td>技能浏览与搜索</td>
+                    <td>展示所有已发布的Skills，支持分类筛选和搜索</td>
+                </tr>
+                <tr>
+                    <td>Skill管理</td>
+                    <td>技能创作与管理</td>
+                    <td>创建、编辑、上下线Skills，查看状态（草稿/审批中/已发布/已下线）</td>
+                </tr>
+                <tr>
+                    <td>对话Agent</td>
+                    <td>智能对话与技能调用</td>
+                    <td>通过对话方式使用Skills，支持@技能名快速调用</td>
+                </tr>
+                <tr>
+                    <td>数据看板</td>
+                    <td>运营数据分析</td>
+                    <td>展示Skills使用情况、用户活跃度、KPI达成等数据</td>
+                </tr>
+            </table>
+
+            <h3>查看最新原型</h3>
+            <p>产品提供Web端和APP端两套原型，满足不同场景的体验需求：</p>
+            <div class="prototype-grid">
+                <a href="https://dxky431jmxhn.space.minimaxi.com/prototype_unified_v1.0.html" target="_blank" class="prototype-card web">
+                    <div class="card-icon">💻</div>
+                    <div class="card-title">Web端原型</div>
+                    <div class="card-desc">桌面端完整功能体验</div>
+                </a>
+                <a href="https://e92rm9anuhny.space.minimaxi.com/prototype_app_v1.0.html" target="_blank" class="prototype-card app">
+                    <div class="card-icon">📱</div>
+                    <div class="card-title">APP端原型</div>
+                    <div class="card-desc">移动端适配界面设计</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. 用户角色 -->
+        <div class="card" id="users">
+            <h2><span class="icon">👥</span> 用户角色</h2>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>📦 生产者 (Producer)</h4>
+                    <p>负责创建和管理AI Skills</p>
+                    <ul style="margin-top: 1rem; padding-left: 1rem;">
+                        <li>创建新的Skills</li>
+                        <li>配置技能参数和提示词</li>
+                        <li>测试和发布Skills</li>
+                        <li>管理已发布的Skills（上下线）</li>
+                        <li>撤回待审批的Skills</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h4>👤 消费者 (Consumer)</h4>
+                    <p>使用Skills辅助日常工作</p>
+                    <ul style="margin-top: 1rem; padding-left: 1rem;">
+                        <li>浏览和搜索Skills</li>
+                        <li>使用对话Agent调用Skills</li>
+                        <li>查看Skills详情和使用说明</li>
+                        <li>对Skills进行评价</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>角色切换机制</h3>
+            <p>系统支持通过顶部导航栏的角色切换器，在「生产者」和「消费者」两种视角之间快速切换：</p>
+            <ul>
+                <li><span class="badge badge-primary">生产者视角</span> - 显示Skill管理、数据看板等功能</li>
+                <li><span class="badge badge-success">消费者视角</span> - 专注Skills集市浏览和对话Agent使用</li>
+            </ul>
+        </div>
+
+        <!-- 3. 功能模块 -->
+        <div class="card" id="features">
+            <h2><span class="icon">⚙️</span> 功能模块</h2>
+
+            <h3>3.1 Skills集市</h3>
+            <table>
+                <tr>
+                    <th>功能点</th>
+                    <th>描述</th>
+                    <th>优先级</th>
+                </tr>
+                <tr>
+                    <td>技能分类筛选</td>
+                    <td>支持按类型筛选：话术生成、产品对比、利益计算、客户分析</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>技能搜索</td>
+                    <td>支持按名称和描述关键词搜索</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>排序选项</td>
+                    <td>支持按综合排序、浏览量、调用量、发布时间排序</td>
+                    <td><span class="badge badge-warning">中</span></td>
+                </tr>
+                <tr>
+                    <td>技能详情查看</td>
+                    <td>点击技能卡片查看详细信息、使用说明、评价等</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+            </table>
+
+            <h3>3.2 Skill管理</h3>
+            <table>
+                <tr>
+                    <th>功能点</th>
+                    <th>描述</th>
+                    <th>优先级</th>
+                </tr>
+                <tr>
+                    <td>状态筛选</td>
+                    <td>按状态筛选：全部、草稿、审批中、已发布、已下线</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>数据表格</td>
+                    <td>展示Skill名称、状态、创建人、日期等字段</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>操作按钮</td>
+                    <td>
+                        <ul>
+                            <li><strong>草稿状态：</strong>编辑、发布、删除</li>
+                            <li><strong>审批中状态：</strong>撤回审批</li>
+                            <li><strong>已发布状态：</strong>下线</li>
+                            <li><strong>已下线状态：</strong>上架、删除</li>
+                        </ul>
+                    </td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>创建流程</td>
+                    <td>4步创建流程：选择模板 → 配置内容 → 测试验证 → 提交发布</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+            </table>
+
+            <h3>3.3 创建流程详解</h3>
+            <div class="process-step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h5>选择模板</h5>
+                    <p>选择一个预设模板快速开始，或从空白创建。模板类型包括：话术生成、产品对比、利益计算、投保计划书、客户画像分析、自由创建。</p>
+                    <p style="margin-top: 0.5rem;"><strong>按钮布局：</strong>仅「下一步」按钮，居中显示</p>
+                </div>
+            </div>
+            <div class="process-step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h5>配置内容</h5>
+                    <p>填写Skill名称、描述、提示词(Prompt)，支持变量占位符（如 &#123;&#123;客户年龄&#125;&#125;）。可配置输入参数，支持文本、数字、下拉选择类型。提供AI辅助编写功能。</p>
+                    <p style="margin-top: 0.5rem;"><strong>按钮布局：</strong>「上一步」「下一步」「保存草稿」，三按钮居中对齐，gap-4</p>
+                </div>
+            </div>
+            <div class="process-step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h5>测试验证</h5>
+                    <p>在模拟环境中测试Skill效果。支持模拟对话场景，输入测试内容并查看AI响应结果。</p>
+                    <p style="margin-top: 0.5rem;"><strong>按钮布局：</strong>「上一步」「下一步」「保存草稿」，三按钮居中对齐，gap-4</p>
+                </div>
+            </div>
+            <div class="process-step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h5>提交发布</h5>
+                    <p>填写合规说明和示例数据，确认后提交审批。提交后进入审批队列，审批通过后自动上线。</p>
+                    <p style="margin-top: 0.5rem;"><strong>按钮布局：</strong>「上一步」「提交审批」「保存草稿」，三按钮居中对齐，gap-4</p>
+                </div>
+            </div>
+
+            <h3>3.4 对话Agent</h3>
+            <table>
+                <tr>
+                    <th>功能点</th>
+                    <th>描述</th>
+                    <th>优先级</th>
+                </tr>
+                <tr>
+                    <td>智能对话</td>
+                    <td>直接输入问题获取AI帮助支持</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>技能引用面板</td>
+                    <td>点击「技能引用」按钮打开面板，选择特定Skills。支持分类展示：话术生成器、产品对比图、利益计算器、投保计划书、客户画像分析。</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>@技能名调用</td>
+                    <td>使用 @技能名 格式快速调用特定Skills（如 @话术生成）</td>
+                    <td><span class="badge badge-warning">中</span></td>
+                </tr>
+            </table>
+
+            <h3>3.5 数据看板</h3>
+            <table>
+                <tr>
+                    <th>功能点</th>
+                    <th>描述</th>
+                    <th>优先级</th>
+                </tr>
+                <tr>
+                    <td>核心指标</td>
+                    <td>展示Skills总数、总调用量、日活用户、平均评分</td>
+                    <td><span class="badge badge-success">高</span></td>
+                </tr>
+                <tr>
+                    <td>调用趋势图</td>
+                    <td>折线图展示Skills调用量随时间变化趋势</td>
+                    <td><span class="badge badge-warning">中</span></td>
+                </tr>
+                <tr>
+                    <td>热门Skills TOP5</td>
+                    <td>按调用量排名展示最受欢迎的Skills</td>
+                    <td><span class="badge badge-warning">中</span></td>
+                </tr>
+                <tr>
+                    <td>KPI达成情况</td>
+                    <td>展示调用量增长、日活目标达成、成单周期缩短等KPI指标</td>
+                    <td><span class="badge badge-warning">中</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 4. 页面说明 -->
+        <div class="card" id="pages">
+            <h2><span class="icon">📄</span> 页面说明</h2>
+
+            <h3>页面结构</h3>
+            <p>系统包含4个主要页面，通过顶部导航栏切换：</p>
+            <ol>
+                <li><strong>Skills集市</strong> - 技能展示和浏览</li>
+                <li><strong>Skill管理</strong> - 技能创建与管理（含数据表和创建流程）</li>
+                <li><strong>对话Agent</strong> - 智能对话交互</li>
+                <li><strong>数据看板</strong> - 运营数据展示</li>
+            </ol>
+
+            <h3>4.1 Skills集市页面</h3>
+            <div class="highlight-box">
+                <p><strong>顶部区域：</strong></p>
+                <ul>
+                    <li>页面标题「Skills集市」</li>
+                    <li>「创建Skill」按钮（生产者视角可见）</li>
+                    <li>搜索框（支持按名称和描述搜索）</li>
+                    <li>分类筛选标签：全部、话术生成、产品对比、利益计算、客户分析</li>
+                    <li>排序下拉菜单：综合排序、浏览量、调用量、发布时间</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <p><strong>技能卡片：</strong></p>
+                <ul>
+                    <li>技能图标和名称</li>
+                    <li>创建者信息</li>
+                    <li>技能描述</li>
+                    <li>统计数据（浏览量、调用量、评分）</li>
+                </ul>
+            </div>
+
+            <h3>4.2 Skill管理页面</h3>
+            <div class="highlight-box">
+                <p><strong>管理视图（默认）：</strong></p>
+                <ul>
+                    <li>页面标题「Skill管理」</li>
+                    <li>「创建Skill」按钮</li>
+                    <li>状态筛选下拉：全部状态、草稿、审批中、已发布、已下线</li>
+                    <li>搜索输入框</li>
+                    <li>数据表格（列：Skill名称、状态、创建人、创建日期、更新日期、发布日期、操作）</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <p><strong>状态流转：</strong></p>
+                <pre style="background: #f1f5f9; padding: 1rem; border-radius: 8px; overflow-x: auto;">
+草稿 → 审批中 → 已发布 → 已下线
+  ↑                   ↓
+  └── 撤回审批 ←──────┘</pre>
+            </div>
+            <div class="highlight-box">
+                <p><strong>创建流程视图：</strong></p>
+                <ul>
+                    <li>顶部「返回列表」按钮</li>
+                    <li>步骤指示器（1-选择模板、2-配置内容、3-测试验证、4-提交发布）</li>
+                    <li>当前步骤内容区</li>
+                    <li>底部按钮区（三按钮居中对齐）</li>
+                </ul>
+            </div>
+
+            <h3>4.3 对话Agent页面</h3>
+            <div class="highlight-box">
+                <p><strong>聊天区域：</strong></p>
+                <ul>
+                    <li>消息展示区（支持AI消息和用户消息）</li>
+                    <li>欢迎消息（包含功能说明）</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <p><strong>技能引用面板：</strong></p>
+                <ul>
+                    <li>面板头部（标题「选择技能」+ 关闭按钮）</li>
+                    <li>技能列表（图标 + 名称 + 描述）</li>
+                    <li>点击选择技能进行对话</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <p><strong>输入区域：</strong></p>
+                <ul>
+                    <li>输入框 + 发送按钮</li>
+                    <li>支持回车发送</li>
+                </ul>
+            </div>
+
+            <h3>4.4 数据看板页面</h3>
+            <div class="highlight-box">
+                <p><strong>指标卡片：</strong></p>
+                <ul>
+                    <li>Skills总数（本月新增）</li>
+                    <li>总调用量（环比增长）</li>
+                    <li>日活用户（较上周）</li>
+                    <li>平均评分（上涨）</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <p><strong>图表区域：</strong></p>
+                <ul>
+                    <li>Skills调用趋势折线图</li>
+                    <li>热门Skills TOP5排行榜</li>
+                    <li>KPI达成情况进度卡片</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. 业务流程 -->
+        <div class="card" id="flow">
+            <h2><span class="icon">🔄</span> 业务流程</h2>
+
+            <h3>5.1 Skill创建与发布流程</h3>
+            <div class="mermaid">
+flowchart TD
+    A[开始创建Skill] --> B[选择模板]
+    B --> C[配置内容]
+    C --> D[测试验证]
+    D --> E{选择操作}
+    E -->|提交审批| F[进入审批队列]
+    E -->|保存草稿| G[保存为草稿]
+    F --> H{审批通过?}
+    H -->|是| I[已发布]
+    H -->|否| J[打回修改]
+    I --> K[技能上线]
+    J --> C
+    G --> L{继续编辑?}
+    L -->|是| C
+    L -->|提交| F
+</div>
+
+            <h3>5.2 技能使用流程</h3>
+            <div class="mermaid">
+flowchart TD
+    A[用户进入对话Agent] --> B[输入需求]
+    B --> C{是否指定技能?}
+    C -->|是| D[@调用指定技能]
+    C -->|否| E[AI智能匹配]
+    D --> F[执行技能]
+    E --> F
+    F --> G[返回结果]
+    G --> H{是否继续?}
+    H -->|是| B
+    H -->|否| I[结束]
+</div>
+
+            <h3>5.3 角色切换流程</h3>
+            <div class="mermaid">
+flowchart LR
+    A[点击角色切换器] --> B{选择角色}
+    B -->|生产者| C[显示全部功能]
+    B -->|消费者| D[隐藏管理功能]
+    C --> E[访问全部页面]
+    D --> F[专注使用和浏览]
+</div>
+
+            <h3>5.4 状态管理流程</h3>
+            <table>
+                <tr>
+                    <th>当前状态</th>
+                    <th>可执行操作</th>
+                    <th>目标状态</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-warning">草稿</span></td>
+                    <td>编辑、发布、删除</td>
+                    <td>审批中 / 已发布</td>
+                    <td>可随时编辑或直接发布</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">审批中</span></td>
+                    <td>撤回审批</td>
+                    <td>草稿</td>
+                    <td>撤回后可重新编辑提交</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-success">已发布</span></td>
+                    <td>下线</td>
+                    <td>已下线</td>
+                    <td>下线后可重新上架</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-danger">已下线</span></td>
+                    <td>上架、删除</td>
+                    <td>已发布 / -</td>
+                    <td>可重新上架或永久删除</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 6. 数据结构 -->
+        <div class="card" id="data">
+            <h2><span class="icon">💾</span> 数据结构</h2>
+
+            <h3>6.1 Skill 数据模型</h3>
+            <table>
+                <tr>
+                    <th>字段</th>
+                    <th>类型</th>
+                    <th>描述</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>number</td>
+                    <td>唯一标识符</td>
+                </tr>
+                <tr>
+                    <td>name</td>
+                    <td>string</td>
+                    <td>Skill名称</td>
+                </tr>
+                <tr>
+                    <td>description</td>
+                    <td>string</td>
+                    <td>Skill描述</td>
+                </tr>
+                <tr>
+                    <td>status</td>
+                    <td>enum</td>
+                    <td>状态：draft/pending/published/offline</td>
+                </tr>
+                <tr>
+                    <td>category</td>
+                    <td>string</td>
+                    <td>分类：talk/compare/calculate/plan/analyze</td>
+                </tr>
+                <tr>
+                    <td>prompt</td>
+                    <td>string</td>
+                    <td>AI提示词模板</td>
+                </tr>
+                <tr>
+                    <td>parameters</td>
+                    <td>array</td>
+                    <td>参数配置列表</td>
+                </tr>
+                <tr>
+                    <td>creator</td>
+                    <td>string</td>
+                    <td>创建人姓名</td>
+                </tr>
+                <tr>
+                    <td>createdDate</td>
+                    <td>date</td>
+                    <td>创建日期</td>
+                </tr>
+                <tr>
+                    <td>updatedDate</td>
+                    <td>date</td>
+                    <td>最后更新日期</td>
+                </tr>
+                <tr>
+                    <td>publishedDate</td>
+                    <td>date</td>
+                    <td>发布日期</td>
+                </tr>
+            </table>
+
+            <h3>6.2 Skills集市数据</h3>
+            <table>
+                <tr>
+                    <th>字段</th>
+                    <th>类型</th>
+                    <th>描述</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>number</td>
+                    <td>唯一标识符</td>
+                </tr>
+                <tr>
+                    <td>name</td>
+                    <td>string</td>
+                    <td>技能名称</td>
+                </tr>
+                <tr>
+                    <td>icon</td>
+                    <td>string</td>
+                    <td>图标emoji</td>
+                </tr>
+                <tr>
+                    <td>iconColor</td>
+                    <td>string</td>
+                    <td>图标颜色类</td>
+                </tr>
+                <tr>
+                    <td>desc</td>
+                    <td>string</td>
+                    <td>技能描述</td>
+                </tr>
+                <tr>
+                    <td>category</td>
+                    <td>string</td>
+                    <td>分类</td>
+                </tr>
+                <tr>
+                    <td>creator</td>
+                    <td>string</td>
+                    <td>创建者</td>
+                </tr>
+                <tr>
+                    <td>stats</td>
+                    <td>object</td>
+                    <td>统计数据（浏览量、调用量、评分）</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 7. 设计规范 -->
+        <div class="card" id="design">
+            <h2><span class="icon">🎨</span> 设计规范</h2>
+
+            <h3>7.1 色彩规范</h3>
+            <table>
+                <tr>
+                    <th>名称</th>
+                    <th>色值</th>
+                    <th>用途</th>
+                </tr>
+                <tr>
+                    <td><span style="display: inline-block; width: 20px; height: 20px; background: #2563eb; border-radius: 4px; margin-right: 8px;"></span>Primary</td>
+                    <td>#2563eb</td>
+                    <td>主色调，按钮、链接等</td>
+                </tr>
+                <tr>
+                    <td><span style="display: inline-block; width: 20px; height: 20px; background: #3b82f6; border-radius: 4px; margin-right: 8px;"></span>Primary Light</td>
+                    <td>#3b82f6</td>
+                    <td>浅色变体</td>
+                </tr>
+                <tr>
+                    <td><span style="display: inline-block; width: 20px; height: 20px; background: #1d4ed8; border-radius: 4px; margin-right: 8px;"></span>Primary Dark</td>
+                    <td>#1d4ed8</td>
+                    <td>深色变体</td>
+                </tr>
+                <tr>
+                    <td><span style="display: inline-block; width: 20px; height: 20px; background: #10b981; border-radius: 4px; margin-right: 8px;"></span>Success</td>
+                    <td>#10b981</td>
+                    <td>成功状态</td>
+                </tr>
+                <tr>
+                    <td><span style="display: inline-block; width: 20px; height: 20px; background: #f59e0b; border-radius: 4px; margin-right: 8px;"></span>Accent</td>
+                    <td>#f59e0b</td>
+                    <td>警示/强调</td>
+                </tr>
+                <tr>
+                    <td><span style="display: inline-block; width: 20px; height: 20px; background: #ef4444; border-radius: 4px; margin-right: 8px;"></span>Danger</td>
+                    <td>#ef4444</td>
+                    <td>危险/错误</td>
+                </tr>
+            </table>
+
+            <h3>7.2 状态色彩</h3>
+            <table>
+                <tr>
+                    <th>状态</th>
+                    <th>背景色</th>
+                    <th>文字色</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-warning">草稿</span></td>
+                    <td>#fef3c7</td>
+                    <td>#92400e</td>
+                    <td>未提交的技能</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">审批中</span></td>
+                    <td>#dbeafe</td>
+                    <td>#2563eb</td>
+                    <td>等待审批</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-success">已发布</span></td>
+                    <td>#d1fae5</td>
+                    <td>#047857</td>
+                    <td>已上线使用</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-danger">已下线</span></td>
+                    <td>#fee2e2</td>
+                    <td>#b91c1c</td>
+                    <td>已下架</td>
+                </tr>
+            </table>
+
+            <h3>7.3 按钮布局规范</h3>
+            <div class="highlight-box">
+                <p><strong>创建流程按钮布局规则：</strong></p>
+                <ul>
+                    <li><strong>步骤1：</strong>仅显示「下一步」按钮，居中（justify-center）</li>
+                    <li><strong>步骤2-4：</strong>「上一步」「下一步/提交审批」「保存草稿」三按钮同行居中，使用 gap-4 间隔</li>
+                </ul>
+            </div>
+
+            <h3>7.4 响应式设计</h3>
+            <p>系统采用移动优先的响应式设计策略：</p>
+            <ul>
+                <li>桌面端：完整功能展示，3列技能卡片</li>
+                <li>平板端：2列技能卡片</li>
+                <li>移动端：单列布局，简化操作</li>
+            </ul>
+
+            <h3>7.5 交互规范</h3>
+            <table>
+                <tr>
+                    <th>元素</th>
+                    <th>交互效果</th>
+                    <th>说明</th>
+                </tr>
+                <tr>
+                    <td>按钮悬停</td>
+                    <td>背景色加深，添加轻微阴影</td>
+                    <td>提升点击反馈感</td>
+                </tr>
+                <tr>
+                    <td>卡片悬停</td>
+                    <td>边框变为主色，添加阴影</td>
+                    <td>提示可点击</td>
+                </tr>
+                <tr>
+                    <td>状态切换</td>
+                    <td>平滑过渡动画</td>
+                    <td>减少突兀感</td>
+                </tr>
+                <tr>
+                    <td>表单验证</td>
+                    <td>实时验证，错误提示</td>
+                    <td>提升数据质量</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 数据追踪与埋点 -->
+        <div class="card" id="tracking">
+            <h2><span class="icon">📊</span> 数据追踪与埋点</h2>
+
+            <h3>8.1 核心埋点事件</h3>
+            <p>为确保产品运营数据分析的完整性，需要在以下关键节点进行埋点：</p>
+            <table>
+                <tr>
+                    <th>事件名称</th>
+                    <th>触发时机</th>
+                    <th>携带参数</th>
+                    <th>用途</th>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">page_view</span></td>
+                    <td>用户访问任意页面</td>
+                    <td>page_name, referrer, user_id, role</td>
+                    <td>页面流量分析，用户行为路径追踪</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_view</span></td>
+                    <td>用户点击查看Skill详情</td>
+                    <td>skill_id, skill_name, category, source</td>
+                    <td>Skill热度分析，热门技能排行</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_invoke</span></td>
+                    <td>用户调用Skill执行</td>
+                    <td>skill_id, user_id, params, duration, result</td>
+                    <td>调用量统计，响应时间分析</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_create</span></td>
+                    <td>用户创建新Skill</td>
+                    <td>skill_id, template_id, user_id, step</td>
+                    <td>创建转化漏斗，模板使用率</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_save_draft</span></td>
+                    <td>用户保存草稿</td>
+                    <td>skill_id, step, user_id</td>
+                    <td>流失点分析，优化保存体验</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_submit</span></td>
+                    <td>用户提交Skill审批</td>
+                    <td>skill_id, user_id, time_spent</td>
+                    <td>提交成功率分析</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_approve</span></td>
+                    <td>审批人审批Skill</td>
+                    <td>skill_id, result, approver_id, reason</td>
+                    <td>审批效率分析，驳回原因统计</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_withdraw</span></td>
+                    <td>用户撤回审批中的Skill</td>
+                    <td>skill_id, user_id</td>
+                    <td>撤回行为分析</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">skill_rate</span></td>
+                    <td>用户对Skill评分</td>
+                    <td>skill_id, user_id, rating, comment</td>
+                    <td>满意度分析，改进方向</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">agent_message</span></td>
+                    <td>用户在对话Agent发送消息</td>
+                    <td>message_type, skill_id, content_length</td>
+                    <td>使用深度分析，技能调用频率</td>
+                </tr>
+                <tr>
+                    <td><span class="badge badge-primary">role_switch</span></td>
+                    <td>用户切换角色</td>
+                    <td>from_role, to_role, user_id</td>
+                    <td>角色使用分布</td>
+                </tr>
+            </table>
+
+            <h3>8.2 核心监控指标</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>📈 过程指标</h4>
+                    <table style="margin-top: 0.5rem;">
+                        <tr><td><strong>Skills调用量</strong></td><td>月环比增长 ≥20%</td></tr>
+                        <tr><td><strong>日活用户(DAU)</strong></td><td>≥60% 销售队伍活跃</td></tr>
+                        <tr><td><strong>平均响应时长</strong></td><td>&lt;3秒</td></tr>
+                        <tr><td><strong>平均评分</strong></td><td>≥4.0 星</td></tr>
+                    </table>
+                </div>
+                <div class="feature-card">
+                    <h4>🎯 结果指标</h4>
+                    <table style="margin-top: 0.5rem;">
+                        <tr><td><strong>成单效率</strong></td><td>提升 ≥15%</td></tr>
+                        <tr><td><strong>成单周期</strong></td><td>缩短 ≥10%</td></tr>
+                        <tr><td><strong>销售准备时间</strong></td><td>减少 ≥50%</td></tr>
+                        <tr><td><strong>销售负面反馈</strong></td><td>减少 ≥20%</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>8.3 数据看板扩展</h3>
+            <p>在现有数据看板基础上，增加以下分析维度：</p>
+            <table>
+                <tr>
+                    <th>分析维度</th>
+                    <th>展示内容</th>
+                    <th>数据来源</th>
+                </tr>
+                <tr>
+                    <td>Skill使用漏斗</td>
+                    <td>浏览→点击→调用→评价的转化漏斗</td>
+                    <td>埋点事件</td>
+                </tr>
+                <tr>
+                    <td>用户行为路径</td>
+                    <td>典型用户操作路径分布</td>
+                    <td>page_view + skill_invoke</td>
+                </tr>
+                <tr>
+                    <td>创建流失分析</td>
+                    <td>各步骤放弃率，优化流失点</td>
+                    <td>skill_create + skill_save_draft</td>
+                </tr>
+                <tr>
+                    <td>审批效率看板</td>
+                    <td>平均审批时长、驳回率、驳回原因分布</td>
+                    <td>skill_approve</td>
+                </tr>
+                <tr>
+                    <td>技能健康度</td>
+                    <td>调用量趋势、评分趋势、用户留存</td>
+                    <td>skill_invoke + skill_rate</td>
+                </tr>
+            </table>
+
+            <h3>8.4 埋点技术规范</h3>
+            <div class="highlight-box">
+                <p><strong>数据采集规范：</strong></p>
+                <ul>
+                    <li>所有事件需携带 user_id 和 timestamp</li>
+                    <li>Skill相关事件需携带 skill_id 作为核心标识</li>
+                    <li>页面访问需记录 referrer 和 utm 参数</li>
+                    <li>错误事件需记录错误码和错误信息</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <p><strong>数据上报时机：</strong></p>
+                <ul>
+                    <li>页面级事件：页面加载完成时</li>
+                    <li>点击事件：用户点击后立即上报</li>
+                    <li>耗时事件：操作完成后上报（如skill调用以返回结果为准）</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 可能遇到的问题与迭代计划 -->
+        <div class="card" id="roadmap">
+            <h2><span class="icon">🔍</span> 可能遇到的问题与迭代计划</h2>
+
+            <h3>9.1 平台运行中可能遇到的问题</h3>
+            <table>
+                <tr>
+                    <th>问题类型</th>
+                    <th>具体问题描述</th>
+                    <th>影响程度</th>
+                    <th>优先级</th>
+                </tr>
+                <tr>
+                    <td><strong>用户体验类</strong></td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>用户难以快速找到符合需求的Skills</li>
+                            <li>技能创建流程复杂，用户流失率高</li>
+                            <li>移动端体验不佳，响应速度慢</li>
+                            <li>新手用户缺乏使用引导，不知从何入手</li>
+                        </ul>
+                    </td>
+                    <td><span class="badge badge-danger">高</span></td>
+                    <td>P0</td>
+                </tr>
+                <tr>
+                    <td><strong>内容质量类</strong></td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>Skills质量参差不齐，缺乏统一标准</li>
+                            <li>部分Skill描述与实际效果不符</li>
+                            <li>AI生成内容存在事实性错误风险</li>
+                            <li>敏感信息处理不当，存在合规风险</li>
+                        </ul>
+                    </td>
+                    <td><span class="badge badge-danger">高</span></td>
+                    <td>P0</td>
+                </tr>
+                <tr>
+                    <td><strong>运营管理类</strong></td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>审批流程效率低，积压严重</li>
+                            <li>热门Skills承载压力大，响应延迟</li>
+                            <li>缺乏有效的激励体系，创作者积极性不高</li>
+                            <li>技能相似度高，重复建设严重</li>
+                        </ul>
+                    </td>
+                    <td><span class="badge badge-warning">中</span></td>
+                    <td>P1</td>
+                </tr>
+                <tr>
+                    <td><strong>技术性能类</strong></td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>高并发场景下系统响应慢</li>
+                            <li>Skill调用超时情况时有发生</li>
+                            <li>外部系统集成不稳定</li>
+                            <li>数据同步延迟，分析数据不准确</li>
+                        </ul>
+                    </td>
+                    <td><span class="badge badge-warning">中</span></td>
+                    <td>P1</td>
+                </tr>
+                <tr>
+                    <td><strong>安全合规类</strong></td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 1rem;">
+                            <li>用户隐私数据保护不完善</li>
+                            <li>敏感业务场景缺乏审核机制</li>
+                            <li>恶意用户批量创建低质量技能</li>
+                            <li>第三方API调用成本不可控</li>
+                        </ul>
+                    </td>
+                    <td><span class="badge badge-danger">高</span></td>
+                    <td>P0</td>
+                </tr>
+            </table>
+
+            <h3>9.2 对应迭代计划</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>迭代一：体验优化（2周）</h4>
+                    <p><strong>解决问题：</strong>用户难以找到Skills、缺乏使用引导</p>
+                    <table style="margin-top: 0.5rem; font-size: 0.85rem;">
+                        <tr><td>智能推荐算法</td><td>基于用户画像推荐Skills</td></tr>
+                        <tr><td>新手引导教程</td><td>首次使用弹窗引导</td></tr>
+                        <tr><td>搜索优化</td><td>同义词匹配、拼音搜索</td></tr>
+                        <tr><td>快捷入口</td><td>常用Skills收藏功能</td></tr>
+                    </table>
+                </div>
+                <div class="feature-card">
+                    <h4>迭代二：质量提升（4周）</h4>
+                    <p><strong>解决问题：</strong>内容质量参差不齐、合规风险</p>
+                    <table style="margin-top: 0.5rem; font-size: 0.85rem;">
+                        <tr><td>质量评分体系</td><td>多维度评价Skills</td></tr>
+                        <tr><td>发布前审核</td><td>敏感词检测、内容校验</td></tr>
+                        <tr><td>示例数据要求</td><td>提交时强制提供示例</td></tr>
+                        <tr><td>错误反馈机制</td><td>用户可标记问题技能</td></tr>
+                    </table>
+                </div>
+                <div class="feature-card">
+                    <h4>迭代三：运营增强（4周）</h4>
+                    <p><strong>解决问题：</strong>审批效率低、激励不足</p>
+                    <table style="margin-top: 0.5rem; font-size: 0.85rem;">
+                        <tr><td>智能预审</td><td>AI辅助审核加速</td></tr>
+                        <tr><td>积分体系</td><td>技能贡献者奖励</td></tr>
+                        <tr><td>排行榜</td><td>个人/团队使用排行</td></tr>
+                        <tr><td>去重检测</td><td>相似技能提示合并</td></tr>
+                    </table>
+                </div>
+                <div class="feature-card">
+                    <h4>迭代四：性能优化（2周）</h4>
+                    <p><strong>解决问题：</strong>高并发响应慢、调用超时</p>
+                    <table style="margin-top: 0.5rem; font-size: 0.85rem;">
+                        <tr><td>缓存机制</td><td>热门Skill结果缓存</td></tr>
+                        <tr><td>限流策略</td><td>调用频率控制</td></tr>
+                        <tr><td>异步处理</td><td>非即时结果异步返回</td></tr>
+                        <tr><td>熔断降级</td><td>异常时优雅降级</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <h3>9.3 问题-迭代映射表</h3>
+            <table>
+                <tr>
+                    <th>问题</th>
+                    <th>对应迭代</th>
+                    <th>解决方案</th>
+                    <th>验收标准</th>
+                </tr>
+                <tr>
+                    <td>用户难以找到Skills</td>
+                    <td>迭代一</td>
+                    <td>智能推荐 + 搜索优化</td>
+                    <td>平均3次内找到目标Skill</td>
+                </tr>
+                <tr>
+                    <td>创建流程流失高</td>
+                    <td>迭代一</td>
+                    <td>简化步骤 + 引导教程</td>
+                    <td>步骤完成率提升至70%</td>
+                </tr>
+                <tr>
+                    <td>内容质量参差</td>
+                    <td>迭代二</td>
+                    <td>评分体系 + 发布审核</td>
+                    <td>平均评分≥4.0星</td>
+                </tr>
+                <tr>
+                    <td>审批效率低</td>
+                    <td>迭代三</td>
+                    <td>智能预审 + 流程优化</td>
+                    <td>平均审批时长&lt;24h</td>
+                </tr>
+                <tr>
+                    <td>高并发响应慢</td>
+                    <td>迭代四</td>
+                    <td>缓存 + 限流 + 熔断</td>
+                    <td>P99响应&lt;3s</td>
+                </tr>
+                <tr>
+                    <td>合规风险</td>
+                    <td>迭代二</td>
+                    <td>敏感词检测 + 审核机制</td>
+                    <td>0重大合规事故</td>
+                </tr>
+            </table>
+
+            <h3>9.4 技术演进路线</h3>
+            <div class="mermaid">
+gantt
+    title 技术演进路线
+    dateFormat  YYYY-MM-DD
+    section 迭代一
+    体验优化        :done,    des1, 2026-05-18, 2026-05-31
+    section 迭代二
+    质量提升        :active,  des2, 2026-06-01, 2026-06-28
+    section 迭代三
+    运营增强        :         des3, 2026-06-29, 2026-07-26
+    section 迭代四
+    性能优化        :         des4, 2026-07-27, 2026-08-09
+</div>
+        </div>
+
+        <!-- 版本历史 -->
+        <div class="card" id="history">
+            <h2><span class="icon">📜</span> 版本历史</h2>
+            <table>
+                <tr>
+                    <th>版本</th>
+                    <th>日期</th>
+                    <th>更新内容</th>
+                </tr>
+                <tr>
+                    <td>v2.0</td>
+                    <td>2026-05-18</td>
+                    <td>
+                        <ul>
+                            <li>新增「数据追踪与埋点」章节</li>
+                            <li>新增「可能遇到的问题与迭代计划」章节（原「未来演进规划」）</li>
+                            <li>更新按钮布局规范（步骤1仅「下一步」，步骤2-4三按钮居中）</li>
+                            <li>完善Skill管理状态说明（草稿状态增加「编辑」按钮）</li>
+                            <li>更新原型链接</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td>v1.1</td>
+                    <td>2026-05-10</td>
+                    <td>
+                        <ul>
+                            <li>新增「审批中」状态和撤回审批功能</li>
+                            <li>完善创建流程各步骤按钮布局</li>
+                            <li>补充数据看板KPI指标</li>
+                        </ul>
+                    </td>
+                </tr>
+                <tr>
+                    <td>v1.0</td>
+                    <td>2026-05-01</td>
+                    <td>初始版本，包含核心功能模块</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- 页脚 -->
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose'
+        });
+    </script>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.inland-security-footer {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: fit-content;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tooltip-container {
+  position: relative;
+}
+
+.trigger-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background-color: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.minimax-link {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 300;
+  color: #adadad;
+  text-decoration: none;
+}
+
+.minimax-link:visited {
+  color: #adadad;
+}
+
+.minimax-link:hover {
+  color: #666666;
+}
+
+.tooltip-content {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  padding-bottom: 16px; /* 8px 内容间距 + 8px 用于鼠标移动的透明区域 */
+  font-size: 12px;
+  line-height: 17px;
+  background-color: #fafafa;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  color: #171717;
+}
+
+/* 创建透明的连接区域，让鼠标可以平滑移动到 tooltip */
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+}
+
+.tooltip-container:hover .tooltip-content {
+  display: flex;
+}
+
+.info-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.beian-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #171717;
+}
+
+.beian-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+}
+
+.underline-text {
+  color: #171717;
+  text-decoration: underline;
+}
+
+.underline-text:hover {
+  color: #000000;
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .trigger-content {
+    background-color: transparent;
+  }
+
+  .minimax-link,
+  .minimax-link:visited {
+    color: #666666;
+  }
+
+  .minimax-link:hover {
+    color: #adadad;
+  }
+
+  .tooltip-content {
+    background-color: #262626;
+    color: #ededed;
+  }
+
+  .beian-link,
+  .underline-text {
+    color: #ededed;
+  }
+
+  .underline-text:hover {
+    color: #ffffff;
+  }
+}
+
+</style>
+<div class="inland-security-footer">
+  <div class="tooltip-container">
+    <div class="trigger-content">
+      <a href="https://www.minimaxi.com/" target="_blank" rel="noreferrer" class="minimax-link">
+        <span>© 2026 MiniMax</span>
+      </a>
+    </div>
+    <div class="tooltip-content">
+      <section class="info-section">
+        <span>上海稀宇科技有限公司</span>
+      </section>
+
+      <section class="info-section">
+        <a class="beian-link" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31010402010179" target="_blank" rel="noreferrer">
+          <img alt="hailuo-beian-icon" src="https://cdn.hailuoai.com/hailuo-video-web/public_assets/223037d3-79fd-4db0-a456-749f38a6a14b.png" class="beian-icon">
+          <span class="underline-text">沪公网安备31010402010179号</span>
+        </a>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" class="underline-text">
+          沪ICP备2023003282号-38
+        </a>
+      </section>
+
+      <section class="info-section">
+        <span>模型名称：MiniMax</span>
+        <span>备案号：Shanghai-MiniMax-202505230046</span>
+      </section>
+
+      <section class="info-section">
+        <a href="https://agent.minimaxi.com/doc/zh/terms-of-service.html" target="_blank" rel="noreferrer" class="underline-text">
+          用户协议
+        </a>
+        <a href="https://agent.minimaxi.com/doc/zh/privacy-policy.html" target="_blank" rel="noreferrer" class="underline-text">
+          隐私政策
+        </a>
+      </section>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

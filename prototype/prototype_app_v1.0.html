@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI业务中台 - Skills集市 APP版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* APP容器 - 移动端优先 */
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--bg-light);
+            position: relative;
+            padding-bottom: calc(70px + var(--safe-area-bottom));
+        }
+
+        /* 顶部导航栏 */
+        .app-header {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .header-back {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: var(--text-dark);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        /* 页面内容 */
+        .app-content {
+            padding: 16px;
+            padding-bottom: 20px;
+        }
+
+        /* 页面切换 */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* 卡片样式 */
+        .app-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        /* 按钮样式 */
+        .app-btn {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.95rem;
+            border: none;
+            width: 100%;
+        }
+
+        .app-btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .app-btn-secondary {
+            background: #f1f5f9;
+            color: var(--text-dark);
+        }
+
+        .app-btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .app-btn:active {
+            opacity: 0.9;
+            transform: scale(0.98);
+        }
+
+        /* 搜索框 */
+        .app-search {
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .app-search input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        /* 技能卡片 */
+        .skill-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .skill-card:active {
+            background: #f8fafc;
+        }
+
+        .skill-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .skill-icon.blue { background: #dbeafe; }
+        .skill-icon.green { background: #d1fae5; }
+        .skill-icon.orange { background: #fef3c7; }
+        .skill-icon.purple { background: #e9d5ff; }
+
+        .skill-info { flex: 1; min-width: 0; }
+        .skill-name { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+        .skill-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .skill-stats { display: flex; gap: 12px; font-size: 0.8rem; color: var(--text-muted); }
+
+        /* 状态标签 */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .status-badge.draft { background: #fef3c7; color: #92400e; }
+        .status-badge.pending { background: #dbeafe; color: #2563eb; }
+        .status-badge.published { background: #d1fae5; color: #047857; }
+        .status-badge.offline { background: #fee2e2; color: #b91c1c; }
+
+        /* 筛选标签 */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .filter-tabs::-webkit-scrollbar { display: none; }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            background: white;
+            color: var(--text-muted);
+            white-space: nowrap;
+            border: 1px solid var(--border);
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* 底部导航 */
+        .app-tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            padding-bottom: calc(8px + var(--safe-area-bottom));
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 12px;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-item.active { color: var(--primary); }
+        .tab-item svg { width: 24px; height: 24px; }
+
+        /* 聊天区域 */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 60px - 70px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 10px;
+            max-width: 85%;
+        }
+
+        .chat-message.ai { align-self: flex-start; }
+        .chat-message.user { align-self: flex-end; flex-direction: row-reverse; }
+
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .chat-avatar.ai { background: var(--primary); color: white; }
+        .chat-avatar.user { background: #f1f5f9; color: var(--text-muted); }
+
+        .chat-bubble {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .chat-message.user .chat-bubble {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* 输入区域 */
+        .chat-input-area {
+            padding: 12px 16px;
+            background: white;
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input {
+            flex: 1;
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            border: none;
+            outline: none;
+            max-height: 100px;
+        }
+
+        .chat-send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* 数据看板 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .stat-trend {
+            font-size: 0.75rem;
+            color: var(--success);
+            margin-top: 4px;
+        }
+
+        /* 创建流程 */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .step-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: var(--text-muted);
+        }
+
+        .step-dot.active { background: var(--primary); color: white; }
+        .step-dot.completed { background: var(--success); color: white; }
+
+        .step-line {
+            width: 40px;
+            height: 2px;
+            background: #e2e8f0;
+        }
+
+        .step-line.completed { background: var(--success); }
+
+        /* 模板选择 */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .template-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 16px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .template-card.selected { border-color: var(--primary); background: #eff6ff; }
+        .template-card:active { transform: scale(0.98); }
+
+        .template-icon { font-size: 2rem; margin-bottom: 8px; }
+        .template-name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+        .template-desc { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: white;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: white;
+            outline: none;
+            min-height: 100px;
+            resize: none;
+        }
+
+        /* 技能引用面板 */
+        .skill-panel {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            border-radius: 16px 16px 0 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            padding: 16px;
+            display: none;
+            z-index: 90;
+        }
+
+        .skill-panel.active { display: block; }
+
+        .skill-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .skill-panel-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
+        .skill-panel-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .skill-panel-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .skill-panel-item:active { background: #f1f5f9; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 0.9rem;
+            z-index: 200;
+            animation: toastIn 0.3s ease;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* 角色切换器 */
+        .role-picker {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .role-option {
+            flex: 1;
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .role-option.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* 角色切换下拉菜单 */
+        .role-dropdown {
+            position: fixed;
+            top: 60px;
+            right: 16px;
+            width: 200px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 200;
+            display: none;
+            overflow: hidden;
+        }
+
+        .role-dropdown.active {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .role-dropdown-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fafc;
+        }
+
+        .role-dropdown-title {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .role-dropdown-user {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .role-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .role-dropdown-item:hover {
+            background: #f1f5f9;
+        }
+
+        .role-dropdown-item.active {
+            background: #eff6ff;
+        }
+
+        .role-icon-wrapper {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .role-icon-wrapper.producer {
+            background: #dbeafe;
+        }
+
+        .role-icon-wrapper.consumer {
+            background: #d1fae5;
+        }
+
+        .role-item-info {
+            flex: 1;
+        }
+
+        .role-item-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .role-item-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .role-item-check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+        }
+
+        .role-dropdown-item.active .role-item-check {
+            display: flex;
+        }
+
+        /* 遮罩层 */
+        .role-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+            display: none;
+        }
+
+        .role-overlay.active {
+            display: block;
+        }
+
+        /* 当前角色标签 */
+        .current-role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .current-role-badge.producer {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .current-role-badge.consumer {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        /* 角色指示器小圆点 */
+        .role-indicator {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2563eb;
+            border: 2px solid white;
+        }
+
+        .role-indicator.consumer {
+            background: #10b981;
+        }
+
+        .header-icon {
+            position: relative;
+        }
+
+        /* 数据表格 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .data-table th {
+            background: #f8fafc;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .data-table td {
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            border: none;
+        }
+
+        .action-btn.edit { background: #dbeafe; color: var(--primary); }
+        .action-btn.publish { background: #d1fae5; color: #047857; }
+        .action-btn.delete { background: #fee2e2; color: #b91c1c; }
+        /* 技能详情页 */
+        .skill-detail-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: -16px;
+            margin-top: 0;
+        }
+
+        .skill-detail-header {
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .skill-detail-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .skill-detail-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .skill-detail-creator {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .skill-detail-stats {
+            display: flex;
+            gap: 24px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-top: 8px;
+        }
+
+        .skill-stat-item {
+            text-align: center;
+        }
+
+        .skill-stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .skill-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .skill-detail-desc {
+            padding: 16px;
+        }
+
+        .skill-detail-desc h4 {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .skill-detail-desc p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .skill-use-btn {
+            margin: 16px;
+        }
+
+        .back-to-list-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border: none;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .back-to-list-btn:active {
+            background: #e2e8f0;
+        }
+
+        /* 引用标签样式 */
+        .skill-ref-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #eff6ff;
+            border: 1px solid #dbeafe;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .skill-ref-tag-close {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #dbeafe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.6rem;
+        }
+
+        .skill-ref-tag-close:active {
+            background: #bfdbfe;
+        }
+
+        .chat-input-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 隐藏Tab样式 */
+        .tab-item.hidden {
+            display: none !important;
+        }
+
+        /* 隐藏滚动条但保持功能 */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* 安全区域适配 */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .app-tab-bar {
+                padding-bottom: calc(8px + env(safe-area-inset-bottom));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 遮罩层 -->
+        <div class="role-overlay" id="roleOverlay" onclick="toggleRoleMenu()"></div>
+
+        <!-- 角色切换下拉菜单 -->
+        <div class="role-dropdown" id="roleDropdown">
+            <div class="role-dropdown-header">
+                <div class="role-dropdown-title">当前用户</div>
+                <div class="role-dropdown-user">张经理</div>
+            </div>
+            <div class="role-dropdown-item active" onclick="switchRole('producer')" id="producerOption">
+                <div class="role-icon-wrapper producer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="role-item-info">
+                    <div class="role-item-name">生产者</div>
+                    <div class="role-item-desc">创建和管理Skills</div>
+                </div>
+                <div class="role-item-check">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20,6 9,17 4,12"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="role-dropdown-item" onclick="switchRole('consumer')" id="consumerOption">
+                <div class="role-icon-wrapper consumer">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </div>
+                <div class="role-item-info">
+                    <div class="role-item-name">消费者</div>
+                    <div class="role-item-desc">使用Skills服务</div>
+                </div>
+                <div class="role-item-check">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <polyline points="20,6 9,17 4,12"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- 顶部导航 -->
+        <div class="app-header">
+            <div class="header-back" onclick="goBack()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15,18 9,12 15,6"/>
+                </svg>
+            </div>
+            <div class="header-title" id="pageTitle">Skills集市</div>
+            <div class="header-actions">
+                <!-- 角色切换按钮 -->
+                <div class="header-icon" onclick="toggleRoleMenu()" id="roleSwitchBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span class="role-indicator" id="roleIndicator"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面1：Skills集市 -->
+        <div class="page active" id="page-market">
+            <div class="app-content">
+                <!-- 搜索 -->
+                <div class="app-search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" placeholder="搜索Skills..." id="searchInput" oninput="filterSkills()">
+                </div>
+
+                <!-- 筛选标签 -->
+                <div class="filter-tabs hide-scrollbar">
+                    <div class="filter-tab active" data-filter="all">全部</div>
+                    <div class="filter-tab" data-filter="talk">话术生成</div>
+                    <div class="filter-tab" data-filter="compare">产品对比</div>
+                    <div class="filter-tab" data-filter="calculate">利益计算</div>
+                    <div class="filter-tab" data-filter="analyze">客户分析</div>
+                </div>
+
+                <!-- 技能列表 -->
+                <div id="skillsList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 技能详情页 -->
+        <div class="page" id="page-detail">
+            <div class="app-content">
+                <button class="back-to-list-btn" onclick="backToMarket()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15,18 9,12 15,6"/>
+                    </svg>
+                    返回集市
+                </button>
+                <div id="skillDetailContent">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面2：Skill管理 -->
+        <div class="page" id="page-manage">
+            <div class="app-content">
+                <!-- 角色切换 -->
+                <div class="role-picker">
+                    <div class="role-option active" onclick="switchView('list')" id="viewListBtn">
+                        列表视图
+                    </div>
+                    <div class="role-option" onclick="switchView('create')" id="viewCreateBtn">
+                        创建Skill
+                    </div>
+                </div>
+
+                <!-- 列表视图 -->
+                <div id="listView">
+                    <!-- 筛选 -->
+                    <div class="filter-tabs hide-scrollbar" style="margin-bottom: 16px;">
+                        <div class="filter-tab active" data-status="">全部</div>
+                        <div class="filter-tab" data-status="draft">草稿</div>
+                        <div class="filter-tab" data-status="pending">审批中</div>
+                        <div class="filter-tab" data-status="published">已发布</div>
+                        <div class="filter-tab" data-status="offline">已下线</div>
+                    </div>
+
+                    <!-- 数据表 -->
+                    <div class="app-card" style="overflow-x: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>名称</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="skillTableBody">
+                                <!-- 动态生成 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 创建流程 -->
+                <div id="createView" style="display: none;">
+                    <!-- 步骤指示器 -->
+                    <div class="step-indicator">
+                        <div class="step-dot active" data-step="1">1</div>
+                        <div class="step-line"></div>
+                        <div class="step-dot" data-step="2">2</div>
+                        <div class="step-line"></div>
+                        <div class="step-dot" data-step="3">3</div>
+                        <div class="step-line"></div>
+                        <div class="step-dot" data-step="4">4</div>
+                    </div>
+
+                    <!-- 步骤1：选择模板 -->
+                    <div class="step-content" id="step1">
+                        <h3 class="text-lg font-semibold mb-4">选择模板</h3>
+                        <p class="text-sm text-gray-500 mb-4">选择一个预设模板快速开始</p>
+
+                        <div class="template-grid">
+                            <div class="template-card selected" onclick="selectTemplate(this, 'talk')">
+                                <div class="template-icon">💬</div>
+                                <div class="template-name">话术生成</div>
+                                <div class="template-desc">销售话术、异议处理</div>
+                            </div>
+                            <div class="template-card" onclick="selectTemplate(this, 'compare')">
+                                <div class="template-icon">📊</div>
+                                <div class="template-name">产品对比</div>
+                                <div class="template-desc">可视化对比图表</div>
+                            </div>
+                            <div class="template-card" onclick="selectTemplate(this, 'calculate')">
+                                <div class="template-icon">🧮</div>
+                                <div class="template-name">利益计算</div>
+                                <div class="template-desc">快速计算保单利益</div>
+                            </div>
+                            <div class="template-card" onclick="selectTemplate(this, 'plan')">
+                                <div class="template-icon">📋</div>
+                                <div class="template-name">投保计划书</div>
+                                <div class="template-desc">完整投保方案</div>
+                            </div>
+                        </div>
+
+                        <button class="app-btn app-btn-primary mt-6" onclick="nextStep(2)">
+                            下一步
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9,18 15,12 9,6"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- 步骤2：配置内容 -->
+                    <div class="step-content" id="step2" style="display: none;">
+                        <h3 class="text-lg font-semibold mb-4">配置Skill内容</h3>
+
+                        <div class="form-group">
+                            <label class="form-label">Skill名称 <span class="text-red-500">*</span></label>
+                            <input type="text" class="form-input" placeholder="例如：重疾险话术生成器">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Skill描述 <span class="text-red-500">*</span></label>
+                            <textarea class="form-textarea" placeholder="简要描述这个Skill的功能"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">提示词 (Prompt) <span class="text-red-500">*</span></label>
+                            <textarea class="form-textarea" placeholder="定义Skill的行为指令..."></textarea>
+                        </div>
+
+                        <div class="flex gap-3 mt-6">
+                            <button class="app-btn app-btn-secondary" onclick="prevStep(1)">上一步</button>
+                            <button class="app-btn app-btn-primary" onclick="nextStep(3)">下一步</button>
+                        </div>
+                        <button class="app-btn app-btn-secondary mt-3" onclick="saveAsDraft()">保存草稿</button>
+                    </div>
+
+                    <!-- 步骤3：测试验证 -->
+                    <div class="step-content" id="step3" style="display: none;">
+                        <h3 class="text-lg font-semibold mb-4">测试验证</h3>
+                        <p class="text-sm text-gray-500 mb-4">在模拟环境中测试Skill效果</p>
+
+                        <div class="app-card" style="min-height: 200px;">
+                            <div class="text-sm text-gray-500 mb-2">测试对话</div>
+                            <div id="testChatArea" class="bg-gray-50 rounded-lg p-4">
+                                <div class="chat-message ai">
+                                    <div class="chat-avatar ai">AI</div>
+                                    <div class="chat-bubble">
+                                        你好！我将帮你测试这个Skill。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 mt-4">
+                            <input type="text" class="form-input flex-1" placeholder="输入测试内容...">
+                            <button class="app-btn app-btn-primary" style="width: auto; padding: 12px;">发送</button>
+                        </div>
+
+                        <div class="flex gap-3 mt-6">
+                            <button class="app-btn app-btn-secondary" onclick="prevStep(2)">上一步</button>
+                            <button class="app-btn app-btn-primary" onclick="nextStep(4)">下一步</button>
+                        </div>
+                        <button class="app-btn app-btn-secondary mt-3" onclick="saveAsDraft()">保存草稿</button>
+                    </div>
+
+                    <!-- 步骤4：提交发布 -->
+                    <div class="step-content" id="step4" style="display: none;">
+                        <h3 class="text-lg font-semibold mb-4">提交发布</h3>
+
+                        <div class="form-group">
+                            <label class="form-label">合规说明 <span class="text-red-500">*</span></label>
+                            <textarea class="form-textarea" placeholder="描述这个Skill必须遵守的合规规则..."></textarea>
+                        </div>
+
+                        <div class="app-card bg-blue-50">
+                            <div class="flex items-start gap-2">
+                                <svg class="text-blue-500 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="16" x2="12" y2="12"/>
+                                    <line x1="12" y1="8" x2="12.01" y2="8"/>
+                                </svg>
+                                <div class="text-sm text-blue-800">
+                                    提交后将进入审批队列，审批通过后会自动上线
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3 mt-6">
+                            <button class="app-btn app-btn-secondary" onclick="prevStep(3)">上一步</button>
+                            <button class="app-btn app-btn-success" onclick="submitSkillForReview()">提交审批</button>
+                        </div>
+                        <button class="app-btn app-btn-secondary mt-3" onclick="saveAsDraft()">保存草稿</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面3：对话Agent -->
+        <div class="page" id="page-chat">
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="chat-message ai">
+                        <div class="chat-avatar ai">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"/>
+                            </svg>
+                        </div>
+                        <div class="chat-bubble">
+                            你好！我是AI业务助手。<br><br>你可以：
+                            <ul style="margin-top: 8px; padding-left: 16px;">
+                                <li>直接输入问题获取帮助</li>
+                                <li>点击下方「技能引用」选择Skills</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 技能引用面板 -->
+                <div class="skill-panel" id="skillPanel">
+                    <div class="skill-panel-header">
+                        <span>选择技能</span>
+                        <div class="skill-panel-close" onclick="toggleSkillPanel()">✕</div>
+                    </div>
+                    <div class="skill-panel-list">
+                        <div class="skill-panel-item" onclick="selectSkill('talk', '话术生成器')">
+                            <div class="skill-icon blue">💬</div>
+                            <div>
+                                <div class="font-medium text-sm">话术生成器</div>
+                                <div class="text-xs text-gray-500">生成各类销售话术</div>
+                            </div>
+                        </div>
+                        <div class="skill-panel-item" onclick="selectSkill('compare', '产品对比图')">
+                            <div class="skill-icon green">📊</div>
+                            <div>
+                                <div class="font-medium text-sm">产品对比图</div>
+                                <div class="text-xs text-gray-500">生成可视化对比图</div>
+                            </div>
+                        </div>
+                        <div class="skill-panel-item" onclick="selectSkill('calculate', '利益计算器')">
+                            <div class="skill-icon orange">🧮</div>
+                            <div>
+                                <div class="font-medium text-sm">利益计算器</div>
+                                <div class="text-xs text-gray-500">快速计算保单利益</div>
+                            </div>
+                        </div>
+                        <div class="skill-panel-item" onclick="selectSkill('plan', '投保计划书')">
+                            <div class="skill-icon purple">📋</div>
+                            <div>
+                                <div class="font-medium text-sm">投保计划书</div>
+                                <div class="text-xs text-gray-500">生成完整投保方案</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="chat-input-area">
+                    <button class="skill-ref-btn" onclick="toggleSkillPanel()" style="width: 44px; height: 44px; border-radius: 50%; background: #f1f5f9; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <path d="M3 9h18M9 21V9"/>
+                        </svg>
+                    </button>
+                    <div class="chat-input-wrapper">
+                        <!-- 引用标签显示区域 -->
+                        <div id="skillRefTagContainer" style="display: none;"></div>
+                        <input type="text" class="chat-input" placeholder="输入消息..." id="chatInput" onkeypress="handleChatInput(event)">
+                    </div>
+                    <button class="chat-send-btn" onclick="sendMessage()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页面4：数据看板 -->
+        <div class="page" id="page-dashboard">
+            <div class="app-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">24</div>
+                        <div class="stat-label">Skills总数</div>
+                        <div class="stat-trend">↑ 本月新增 3</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">12.8K</div>
+                        <div class="stat-label">总调用量</div>
+                        <div class="stat-trend">↑ 环比 +23%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">156</div>
+                        <div class="stat-label">日活用户</div>
+                        <div class="stat-trend">↑ 较上周 +12</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">4.3</div>
+                        <div class="stat-label">平均评分</div>
+                        <div class="stat-trend">⭐ 上涨 0.2</div>
+                    </div>
+                </div>
+
+                <div class="app-card mt-4">
+                    <h4 class="font-semibold mb-3">热门Skills TOP5</h4>
+                    <div id="hotSkillsList">
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                            <span class="text-sm">1. 话术生成器</span>
+                            <span class="text-xs text-gray-500">3,421 次</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                            <span class="text-sm">2. 产品对比图</span>
+                            <span class="text-xs text-gray-500">2,856 次</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                            <span class="text-sm">3. 利益计算器</span>
+                            <span class="text-xs text-gray-500">2,103 次</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                            <span class="text-sm">4. 投保计划书</span>
+                            <span class="text-xs text-gray-500">1,654 次</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-sm">5. 客户画像分析</span>
+                            <span class="text-xs text-gray-500">987 次</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="app-card mt-4">
+                    <h4 class="font-semibold mb-3">KPI达成情况</h4>
+                    <div class="space-y-3">
+                        <div class="bg-blue-50 rounded-lg p-3">
+                            <div class="text-sm text-blue-800 font-medium">Skills调用量</div>
+                            <div class="text-xs text-blue-600 mt-1">月环比 +23% | 目标：+20% ✅</div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-3">
+                            <div class="text-sm text-green-800 font-medium">日活用户</div>
+                            <div class="text-xs text-green-600 mt-1">156 人 | 目标：≥60% ✅</div>
+                        </div>
+                        <div class="bg-orange-50 rounded-lg p-3">
+                            <div class="text-sm text-orange-800 font-medium">成单周期</div>
+                            <div class="text-xs text-orange-600 mt-1">缩短 8% | 目标：10% 进程中</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航栏 -->
+        <div class="app-tab-bar">
+            <div class="tab-item active" onclick="switchTab('market')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9,22 9,12 15,12 15,22"/>
+                </svg>
+                <span>集市</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('manage')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+                <span>管理</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('chat')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>对话</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('dashboard')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <path d="M3 9h18M9 21V9"/>
+                </svg>
+                <span>看板</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Skills数据
+        const skillsData = [
+            { id: 1, name: '话术生成器', icon: '💬', iconColor: 'blue', desc: '自动生成销售话术、异议处理、促成签单', category: 'talk', creator: '张经理', stats: { views: 1234, calls: 3421, rating: 4.5 } },
+            { id: 2, name: '产品对比图', icon: '📊', iconColor: 'green', desc: '生成可视化的保险产品对比图表', category: 'compare', creator: '李总监', stats: { views: 987, calls: 2856, rating: 4.3 } },
+            { id: 3, name: '利益计算器', icon: '🧮', iconColor: 'orange', desc: '输入参数快速计算保单利益', category: 'calculate', creator: '王老师', stats: { views: 876, calls: 2103, rating: 4.7 } },
+            { id: 4, name: '投保计划书', icon: '📋', iconColor: 'purple', desc: '生成完整的投保计划书文档', category: 'plan', creator: '赵经理', stats: { views: 654, calls: 1654, rating: 4.2 } },
+            { id: 5, name: '客户画像分析', icon: '👤', iconColor: 'blue', desc: '基于客户信息生成用户画像报告', category: 'analyze', creator: '刘主管', stats: { views: 543, calls: 987, rating: 4.0 } },
+            { id: 6, name: '意外险话术助手', icon: '💬', iconColor: 'green', desc: '针对意外险的专业话术生成', category: 'talk', creator: '陈经理', stats: { views: 432, calls: 765, rating: 4.1 } }
+        ];
+
+        // 管理视角Skills数据
+        const managementSkillsData = [
+            { id: 1, name: '重疾险话术生成器', status: 'published', creator: '张经理', createdDate: '2024-01-10' },
+            { id: 2, name: '医疗险产品对比图', status: 'pending', creator: '李总监', createdDate: '2024-01-08' },
+            { id: 3, name: '年金险利益计算器', status: 'draft', creator: '王老师', createdDate: '2024-01-14' },
+            { id: 4, name: '寿险投保计划书', status: 'offline', creator: '赵经理', createdDate: '2024-01-05' }
+        ];
+
+        let currentFilter = 'all';
+        let currentPage = 'market';
+        let currentRole = 'producer'; // 默认生产者角色
+        let currentSkillId = null; // 当前查看详情的技能ID
+        let selectedSkillForChat = null; // 当前聊天的引用技能
+        let previousPage = 'market'; // 记录上一个页面，用于返回
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderSkills();
+            renderManagementSkills();
+
+            // 初始化角色指示器
+            const indicator = document.getElementById('roleIndicator');
+            indicator.classList.remove('consumer');
+
+            // 绑定筛选标签
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const parent = this.parentElement;
+                    parent.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    if (this.dataset.filter) {
+                        currentFilter = this.dataset.filter;
+                        renderSkills();
+                    }
+                });
+            });
+        });
+
+        // 渲染Skills列表
+        function renderSkills() {
+            let filtered = skillsData;
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(s => s.category === currentFilter);
+            }
+
+            const searchQuery = document.getElementById('searchInput')?.value || '';
+            if (searchQuery) {
+                filtered = filtered.filter(s =>
+                    s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                    s.desc.toLowerCase().includes(searchQuery.toLowerCase())
+                );
+            }
+
+            const list = document.getElementById('skillsList');
+            list.innerHTML = filtered.map(skill => `
+                <div class="skill-card" onclick="showSkillDetail(${skill.id})">
+                    <div class="skill-icon ${skill.iconColor}">${skill.icon}</div>
+                    <div class="skill-info">
+                        <div class="skill-name">${skill.name}</div>
+                        <div class="skill-desc">${skill.desc}</div>
+                        <div class="skill-stats">
+                            <span>👁️ ${skill.stats.views}</span>
+                            <span>📊 ${skill.stats.calls}</span>
+                            <span>⭐ ${skill.stats.rating}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染管理列表
+        function renderManagementSkills() {
+            const tbody = document.getElementById('skillTableBody');
+            const statusMap = {
+                draft: { label: '草稿', class: 'draft' },
+                pending: { label: '审批中', class: 'pending' },
+                published: { label: '已发布', class: 'published' },
+                offline: { label: '已下线', class: 'offline' }
+            };
+
+            tbody.innerHTML = managementSkillsData.map(skill => {
+                const status = statusMap[skill.status];
+                let actions = '';
+                if (skill.status === 'draft') {
+                    actions = `<button class="action-btn edit" onclick="editSkill(${skill.id})">编辑</button><button class="action-btn publish" onclick="publishSkill(${skill.id})">发布</button>`;
+                } else if (skill.status === 'pending') {
+                    actions = `<button class="action-btn delete" onclick="withdrawSkill(${skill.id})">撤回审批</button>`;
+                } else if (skill.status === 'published') {
+                    actions = `<button class="action-btn offline-btn" onclick="offlineSkill(${skill.id})">下线</button>`;
+                } else if (skill.status === 'offline') {
+                    actions = `<button class="action-btn publish" onclick="republishSkill(${skill.id})">上架</button><button class="action-btn delete" onclick="deleteSkill(${skill.id})">删除</button>`;
+                }
+
+                return `
+                    <tr>
+                        <td><strong>${skill.name}</strong></td>
+                        <td><span class="status-badge ${status.class}">${status.label}</span></td>
+                        <td><div class="action-btns">${actions}</div></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 技能操作：发布
+        function publishSkill(id) {
+            const skill = managementSkillsData.find(s => s.id === id);
+            if (skill) {
+                skill.status = 'pending';
+                renderManagementSkills();
+                showToast('已提交发布，等待审批');
+            }
+        }
+
+        // 技能操作：下线
+        function offlineSkill(id) {
+            const skill = managementSkillsData.find(s => s.id === id);
+            if (skill) {
+                skill.status = 'offline';
+                renderManagementSkills();
+                showToast('已下线');
+            }
+        }
+
+        // 技能操作：撤回审批
+        function withdrawSkill(id) {
+            const skill = managementSkillsData.find(s => s.id === id);
+            if (skill) {
+                skill.status = 'draft';
+                renderManagementSkills();
+                showToast('已撤回至草稿');
+            }
+        }
+
+        // 技能操作：上架
+        function republishSkill(id) {
+            const skill = managementSkillsData.find(s => s.id === id);
+            if (skill) {
+                skill.status = 'published';
+                renderManagementSkills();
+                showToast('已上架');
+            }
+        }
+
+        // 技能操作：编辑
+        function editSkill(id) {
+            showToast('进入编辑模式');
+            switchView('create');
+        }
+
+        // 技能操作：删除
+        function deleteSkill(id) {
+            const index = managementSkillsData.findIndex(s => s.id === id);
+            if (index > -1) {
+                managementSkillsData.splice(index, 1);
+                renderManagementSkills();
+                showToast('已删除');
+            }
+        }
+
+        // 筛选Skills
+        function filterSkills() {
+            renderSkills();
+        }
+
+        // 切换页面
+        function switchTab(tab) {
+            currentPage = tab;
+
+            // 更新Tab样式
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // 更新页面
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${tab === 'manage' ? 'manage' : tab === 'market' ? 'market' : tab}`).classList.add('active');
+
+            // 更新标题
+            const titles = { market: 'Skills集市', manage: 'Skill管理', chat: '对话Agent', dashboard: '数据看板' };
+            document.getElementById('pageTitle').textContent = titles[tab] || 'Skills集市';
+        }
+
+        // 切换视图
+        function switchView(view) {
+            const listBtn = document.getElementById('viewListBtn');
+            const createBtn = document.getElementById('viewCreateBtn');
+            const listView = document.getElementById('listView');
+            const createView = document.getElementById('createView');
+
+            if (view === 'list') {
+                listBtn.classList.add('active');
+                createBtn.classList.remove('active');
+                listView.style.display = 'block';
+                createView.style.display = 'none';
+            } else {
+                listBtn.classList.remove('active');
+                createBtn.classList.add('active');
+                listView.style.display = 'none';
+                createView.style.display = 'block';
+            }
+        }
+
+        // 选择模板
+        function selectTemplate(el, type) {
+            document.querySelectorAll('.template-card').forEach(card => card.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        // 步骤切换
+        function nextStep(step) {
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                const dotStep = parseInt(dot.dataset.step);
+                if (dotStep < step) dot.classList.add('completed');
+                if (dotStep === step) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+            document.querySelectorAll('.step-line').forEach((line, i) => {
+                if (i < step - 1) line.classList.add('completed');
+            });
+
+            document.querySelectorAll('.step-content').forEach(c => c.style.display = 'none');
+            document.getElementById(`step${step}`).style.display = 'block';
+        }
+
+        function prevStep(step) {
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                const dotStep = parseInt(dot.dataset.step);
+                dot.classList.remove('active', 'completed');
+                if (dotStep <= step) {
+                    if (dotStep < step) dot.classList.add('completed');
+                    if (dotStep === step) dot.classList.add('active');
+                }
+            });
+            document.querySelectorAll('.step-line').forEach((line, i) => {
+                line.classList.remove('completed');
+                if (i < step - 1) line.classList.add('completed');
+            });
+
+            document.querySelectorAll('.step-content').forEach(c => c.style.display = 'none');
+            document.getElementById(`step${step}`).style.display = 'block';
+        }
+
+        // 技能引用面板
+        function toggleSkillPanel() {
+            document.getElementById('skillPanel').classList.toggle('active');
+        }
+
+        function selectSkill(type, name) {
+            selectedSkillForChat = { type, name };
+            toggleSkillPanel();
+
+            // 显示引用标签
+            const tagContainer = document.getElementById('skillRefTagContainer');
+            tagContainer.style.display = 'block';
+            tagContainer.innerHTML = `
+                <div class="skill-ref-tag">
+                    引用 ${name}
+                    <span class="skill-ref-tag-close" onclick="clearSkillRef()">✕</span>
+                </div>
+            `;
+
+            // 更新输入框placeholder
+            document.getElementById('chatInput').placeholder = `使用 ${name}...`;
+
+            showToast(`已选择: ${name}`);
+        }
+
+        function clearSkillRef() {
+            selectedSkillForChat = null;
+            const tagContainer = document.getElementById('skillRefTagContainer');
+            tagContainer.style.display = 'none';
+            tagContainer.innerHTML = '';
+            document.getElementById('chatInput').placeholder = '输入消息...';
+        }
+
+        // 技能详情
+        function showSkillDetail(id) {
+            currentSkillId = id;
+            previousPage = currentPage;
+
+            const skill = skillsData.find(s => s.id === id);
+            if (!skill) return;
+
+            const content = document.getElementById('skillDetailContent');
+            content.innerHTML = `
+                <div class="skill-detail-card">
+                    <div class="skill-detail-header">
+                        <div class="skill-detail-icon skill-icon ${skill.iconColor}">${skill.icon}</div>
+                        <div class="skill-detail-name">${skill.name}</div>
+                        <div class="skill-detail-creator">创建者：${skill.creator}</div>
+                        <span class="status-badge ${skill.iconColor === 'blue' ? 'pending' : skill.iconColor === 'green' ? 'published' : skill.iconColor === 'orange' ? 'draft' : 'offline'}">${skill.category === 'talk' ? '话术生成' : skill.category === 'compare' ? '产品对比' : skill.category === 'calculate' ? '利益计算' : '投保计划'}</span>
+                        <div class="skill-detail-stats">
+                            <div class="skill-stat-item">
+                                <div class="skill-stat-value">${skill.stats.views}</div>
+                                <div class="skill-stat-label">浏览</div>
+                            </div>
+                            <div class="skill-stat-item">
+                                <div class="skill-stat-value">${skill.stats.calls}</div>
+                                <div class="skill-stat-label">调用</div>
+                            </div>
+                            <div class="skill-stat-item">
+                                <div class="skill-stat-value">${skill.stats.rating}</div>
+                                <div class="skill-stat-label">评分</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-detail-desc">
+                        <h4>功能描述</h4>
+                        <p>${skill.desc}</p>
+                    </div>
+                    <button class="app-btn app-btn-primary skill-use-btn" onclick="useSkillFromDetail(${skill.id})">
+                        使用此技能
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9,18 15,12 9,6"/>
+                        </svg>
+                    </button>
+                </div>
+            `;
+
+            // 切换到详情页
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-detail').classList.add('active');
+            document.getElementById('pageTitle').textContent = '技能详情';
+        }
+
+        // 从详情页使用技能
+        function useSkillFromDetail(id) {
+            const skill = skillsData.find(s => s.id === id);
+            if (skill) {
+                backToMarket();
+                setTimeout(() => {
+                    switchTab('chat');
+                    selectSkill(skill.category, skill.name);
+                }, 100);
+            }
+        }
+
+        // 返回集市
+        function backToMarket() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-market').classList.add('active');
+            document.getElementById('pageTitle').textContent = 'Skills集市';
+            currentPage = 'market';
+
+            // 更新tab高亮
+            document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab-item').classList.add('active');
+        }
+
+        // 聊天功能
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const messages = document.getElementById('chatMessages');
+
+            // 添加用户消息
+            messages.innerHTML += `
+                <div class="chat-message user">
+                    <div class="chat-avatar user">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div class="chat-bubble">${message}</div>
+                </div>
+            `;
+
+            input.value = '';
+
+            // 模拟AI回复
+            setTimeout(() => {
+                messages.innerHTML += `
+                    <div class="chat-message ai">
+                        <div class="chat-avatar ai">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"/>
+                            </svg>
+                        </div>
+                        <div class="chat-bubble">好的，我来帮你处理这个问题。你可以点击下方的「技能引用」选择特定的Skills来获得更精准的帮助。</div>
+                    </div>
+                `;
+                messages.scrollTop = messages.scrollHeight;
+            }, 1000);
+        }
+
+        function handleChatInput(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        // Toast提示
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        // 返回
+        function goBack() {
+            if (currentPage === 'manage') {
+                switchView('list');
+            } else {
+                switchTab('market');
+            }
+        }
+
+        // 角色切换菜单
+        function toggleRoleMenu() {
+            const dropdown = document.getElementById('roleDropdown');
+            const overlay = document.getElementById('roleOverlay');
+            dropdown.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // 切换角色
+        function switchRole(role) {
+            currentRole = role;
+
+            // 更新下拉菜单选中状态
+            document.querySelectorAll('.role-dropdown-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(role === 'producer' ? 'producerOption' : 'consumerOption').classList.add('active');
+
+            // 更新角色指示器
+            const indicator = document.getElementById('roleIndicator');
+            indicator.classList.remove('consumer');
+            if (role === 'consumer') {
+                indicator.classList.add('consumer');
+            }
+
+            // 关闭下拉菜单
+            toggleRoleMenu();
+
+            // 显示提示
+            const roleName = role === 'producer' ? '生产者' : '消费者';
+            showToast(`已切换至：${roleName}`);
+
+            // 根据角色更新页面内容
+            updateContentByRole();
+        }
+
+        // 根据角色更新页面内容
+        function updateContentByRole() {
+            const tabItems = document.querySelectorAll('.tab-item');
+            const manageTab = tabItems[1];
+            const dashboardTab = tabItems[3];
+
+            if (currentRole === 'producer') {
+                // 生产者视角：显示所有Tab
+                manageTab.classList.remove('hidden');
+                dashboardTab.classList.remove('hidden');
+                manageTab.querySelector('span').textContent = '管理';
+            } else {
+                // 消费者视角：隐藏管理和看板Tab
+                manageTab.classList.add('hidden');
+                dashboardTab.classList.add('hidden');
+
+                // 如果当前在管理或看板页面，切换到集市
+                if (currentPage === 'manage' || currentPage === 'dashboard') {
+                    switchTab('market');
+                }
+            }
+            renderSkills();
+            renderManagementSkills();
+        }
+
+        // 保存草稿
+        function saveAsDraft() {
+            showToast('草稿已保存');
+            setTimeout(() => {
+                switchView('list');
+            }, 1000);
+        }
+
+        // 提交审批
+        function submitSkillForReview() {
+            showToast('提交成功，等待审批...');
+            setTimeout(() => {
+                switchView('list');
+                showToast('新Skill已提交审批');
+            }, 1500);
+        }
+    </script>
+
+<style>
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.inland-security-footer {
+  position: fixed;
+  z-index: 10;
+  bottom: 0;
+  right: 0;
+  width: fit-content;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tooltip-container {
+  position: relative;
+}
+
+.trigger-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  background-color: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.minimax-link {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 300;
+  color: #adadad;
+  text-decoration: none;
+}
+
+.minimax-link:visited {
+  color: #adadad;
+}
+
+.minimax-link:hover {
+  color: #666666;
+}
+
+.tooltip-content {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  padding-bottom: 16px; /* 8px 内容间距 + 8px 用于鼠标移动的透明区域 */
+  font-size: 12px;
+  line-height: 17px;
+  background-color: #fafafa;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  color: #171717;
+}
+
+/* 创建透明的连接区域，让鼠标可以平滑移动到 tooltip */
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  right: 0;
+  height: 16px;
+}
+
+.tooltip-container:hover .tooltip-content {
+  display: flex;
+}
+
+.info-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.beian-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #171717;
+}
+
+.beian-icon {
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+}
+
+.underline-text {
+  color: #171717;
+  text-decoration: underline;
+}
+
+.underline-text:hover {
+  color: #000000;
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .trigger-content {
+    background-color: transparent;
+  }
+
+  .minimax-link,
+  .minimax-link:visited {
+    color: #666666;
+  }
+
+  .minimax-link:hover {
+    color: #adadad;
+  }
+
+  .tooltip-content {
+    background-color: #262626;
+    color: #ededed;
+  }
+
+  .beian-link,
+  .underline-text {
+    color: #ededed;
+  }
+
+  .underline-text:hover {
+    color: #ffffff;
+  }
+}
+
+</style>
+<div class="inland-security-footer">
+  <div class="tooltip-container">
+    <div class="trigger-content">
+      <a href="https://www.minimaxi.com/" target="_blank" rel="noreferrer" class="minimax-link">
+        <span>© 2026 MiniMax</span>
+      </a>
+    </div>
+    <div class="tooltip-content">
+      <section class="info-section">
+        <span>上海稀宇科技有限公司</span>
+      </section>
+
+      <section class="info-section">
+        <a class="beian-link" href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=31010402010179" target="_blank" rel="noreferrer">
+          <img alt="hailuo-beian-icon" src="https://cdn.hailuoai.com/hailuo-video-web/public_assets/223037d3-79fd-4db0-a456-749f38a6a14b.png" class="beian-icon">
+          <span class="underline-text">沪公网安备31010402010179号</span>
+        </a>
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noreferrer" class="underline-text">
+          沪ICP备2023003282号-38
+        </a>
+      </section>
+
+      <section class="info-section">
+        <span>模型名称：MiniMax</span>
+        <span>备案号：Shanghai-MiniMax-202505230046</span>
+      </section>
+
+      <section class="info-section">
+        <a href="https://agent.minimaxi.com/doc/zh/terms-of-service.html" target="_blank" rel="noreferrer" class="underline-text">
+          用户协议
+        </a>
+        <a href="https://agent.minimaxi.com/doc/zh/privacy-policy.html" target="_blank" rel="noreferrer" class="underline-text">
+          隐私政策
+        </a>
+      </section>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
